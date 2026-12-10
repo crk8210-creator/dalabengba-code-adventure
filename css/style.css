@@ -835,6 +835,27 @@ body {
   gap: 10px;
 }
 
+.teacher-pass-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.teacher-pass-row input {
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #fff;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+}
+
+.teacher-pass-msg {
+  font-size: 0.8rem;
+  color: #fca5a5;
+  font-weight: 600;
+}
+
 .cert-body {
   display: flex;
   flex-direction: column;
