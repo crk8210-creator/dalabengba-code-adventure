@@ -43,6 +43,7 @@
       global.BlockEditor.init();
       this.bindUI();
       this.loadLevel(this.currentLevelIdx, false);
+      this.updateCertButtonState();
       this.hasSeenIntroConcept = false;
       this.openModal('modal-story');
       this.startRenderLoop();
@@ -203,11 +204,17 @@
         this.teacherUnlockedAll = false;
         this.saveProgress();
         this.loadLevel(0, false);
+        this.updateCertButtonState();
         this.closeModal('modal-teacher');
       });
 
-      document.getElementById('btn-open-cert').addEventListener('click', () => {
-        this.closeModal('modal-teacher');
+      document.getElementById('btn-cert-nav').addEventListener('click', () => {
+        if (!this.isCertUnlocked()) {
+          global.AudioEngine.playFail();
+          this.setStatus('🔒 請先打敗惡龍昆圖庫塔，並完成慶功宴「勇者舞蹈」後才會亮燈解鎖過關證書喔！', 'error');
+          return;
+        }
+        global.AudioEngine.playClick();
         this.openCertificateModal();
       });
 
@@ -645,7 +652,11 @@
       const lvl = global.GAME_LEVELS[this.currentLevelIdx];
       if (lvl.isSandbox) {
         global.AudioEngine.playWin();
-        this.setStatus('🎉 慶功宴舞步表演完成！你可以點「🏆 製作過關證書」下載專屬證書！', 'success');
+        this.completedLevels[lvl.id] = 3;
+        this.saveProgress();
+        this.renderLevelNav();
+        this.updateCertButtonState();
+        this.setStatus('🎉 勇者舞蹈表演完成！右上角「🏆 過關證書」已亮燈解鎖，快去領取吧！', 'success');
         return;
       }
 
@@ -915,6 +926,24 @@
     },
 
     // --- 過關證書 ---
+    isCertUnlocked() {
+      return Boolean(this.completedLevels[11]);
+    },
+
+    updateCertButtonState() {
+      const btn = document.getElementById('btn-cert-nav');
+      if (!btn) return;
+      if (this.isCertUnlocked()) {
+        btn.classList.remove('cert-locked');
+        btn.classList.add('cert-unlocked');
+        btn.title = '過關證書已解鎖！點擊製作與下載';
+      } else {
+        btn.classList.add('cert-locked');
+        btn.classList.remove('cert-unlocked');
+        btn.title = '完成慶功宴勇者舞蹈後解鎖';
+      }
+    },
+
     openCertificateModal() {
       this.openModal('modal-certificate');
       this.drawCertificate();
