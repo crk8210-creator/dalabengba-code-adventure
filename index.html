@@ -210,7 +210,11 @@
             <h4>🛠️ 教師現場示範工具</h4>
             <p class="teacher-note">點擊上方關卡圓點即可隨時跳關示範；也可點下方按鈕解鎖全關卡或重設進度：</p>
             <div class="teacher-actions">
-              <button class="btn btn-step" id="btn-unlock-all">🔓 解鎖全部關卡（示範模式）</button>
+              <div class="teacher-pass-row">
+                <input type="password" id="teacher-pass-input" placeholder="輸入教師密碼解鎖全關卡" maxlength="20" />
+                <button class="btn btn-step" id="btn-unlock-all">🔓 解鎖全部關卡（示範模式）</button>
+              </div>
+              <p class="teacher-pass-msg hidden" id="teacher-pass-msg"></p>
               <button class="btn btn-reset" id="btn-reset-progress">🧹 清除所有過關紀錄</button>
               <button class="btn btn-run" id="btn-open-cert">🏆 預覽 / 製作過關證書</button>
             </div>
