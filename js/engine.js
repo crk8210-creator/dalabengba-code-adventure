@@ -163,6 +163,8 @@
 
       document.getElementById('btn-teacher').addEventListener('click', () => {
         global.AudioEngine.playClick();
+        document.getElementById('teacher-pass-input').value = '';
+        document.getElementById('teacher-pass-msg').classList.add('hidden');
         this.openModal('modal-teacher');
       });
 
@@ -177,6 +179,17 @@
       });
 
       document.getElementById('btn-unlock-all').addEventListener('click', () => {
+        const passInput = document.getElementById('teacher-pass-input');
+        const msgEl = document.getElementById('teacher-pass-msg');
+        if (passInput.value.trim() !== '9527') {
+          global.AudioEngine.playFail();
+          msgEl.textContent = '❌ 密碼錯誤！請輸入正確的教師密碼。';
+          msgEl.classList.remove('hidden');
+          passInput.focus();
+          return;
+        }
+        msgEl.classList.add('hidden');
+        passInput.value = '';
         this.teacherUnlockedAll = true;
         this.unlockedUpTo = global.GAME_LEVELS.length - 1;
         this.renderLevelNav();
