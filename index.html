@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>達拉崩吧的程式大冒險｜國中 90 分鐘程式體驗</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 頂部導覽列 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">⚔️ 達拉崩吧</span>
+      <span class="brand-title">程式大冒險</span>
+      <span class="chapter-pill" id="chapter-badge">序章：國王的委託</span>
+    </div>
+
+    <nav class="level-nav" id="level-nav" aria-label="關卡進度">
+      <!-- 由 JS 動態生成 1~11 關按鈕 -->
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-story" title="查看冒險故事背景">📜 故事背景</button>
+      <button class="icon-btn" id="btn-concept" title="查看本關程式概念說明">📖 概念說明</button>
+      <button class="icon-btn" id="btn-teacher" title="教師 90 分鐘授課指南與跳關">👩‍🏫 教師指南</button>
+      <button class="icon-btn" id="btn-qr" title="產生課堂分享 QR Code">📲 QR 分享</button>
+      <button class="icon-btn active" id="btn-bgm" title="背景音樂開關">🎵 音樂：開</button>
+      <button class="icon-btn active" id="btn-sfx" title="音效開關">🔊 音效：開</button>
+    </div>
+  </header>
+
+  <!-- 主要三欄工作區（參考 Code.org） -->
+  <main class="main-layout">
+    <!-- 左欄：遊戲舞台與任務區 -->
+    <section class="panel stage-panel">
+      <div class="mission-box" id="mission-box">
+        <div class="mission-avatar" id="mission-avatar">👑</div>
+        <div class="mission-text">
+          <div class="mission-title" id="mission-title">關卡 1：國王的委託</div>
+          <p class="mission-desc" id="mission-desc">任務說明載入中...</p>
+        </div>
+        <button class="hint-btn" id="btn-hint" title="取得過關提示">💡 提示</button>
+      </div>
+
+      <div class="canvas-wrapper">
+        <canvas id="game-canvas" width="480" height="480"></canvas>
+        <!-- Boss 血條（第 9、10 關顯示） -->
+        <div class="boss-hud hidden" id="boss-hud">
+          <span class="boss-name" id="boss-hud-name">🐉 惡龍昆圖庫塔</span>
+          <div class="hp-bar-bg">
+            <div class="hp-bar-fill" id="boss-hp-fill" style="width: 100%"></div>
+          </div>
+          <span class="hp-text" id="boss-hp-text">100 / 100</span>
+        </div>
+
+        <!-- 彩蛋慶功宴名字自訂條（第 11 關顯示） -->
+        <div class="sandbox-name-bar hidden" id="sandbox-name-bar">
+          <label>勇者名字：<input type="text" id="custom-hero-name" value="達拉崩吧" maxlength="24" /></label>
+          <label>惡龍名字：<input type="text" id="custom-dragon-name" value="昆圖庫塔卡提考特蘇瓦西拉松" maxlength="32" /></label>
+        </div>
+      </div>
+
+      <div class="stage-controls">
+        <div class="primary-controls">
+          <button class="btn btn-run" id="btn-run">▶ 執行程式</button>
+          <button class="btn btn-step" id="btn-step" title="一次執行一個積木，觀察程式怎麼跑">⏭ 單步除錯</button>
+          <button class="btn btn-reset" id="btn-reset">↺ 重設舞台</button>
+        </div>
+        <div class="speed-control">
+          <span>🐢</span>
+          <input type="range" id="speed-slider" min="1" max="3" value="2" title="調整執行速度" />
+          <span>🐇</span>
+        </div>
+      </div>
+
+      <div class="status-bar" id="status-bar">
+        準備好了嗎？從中間拖曳積木到右邊工作區，再按「▶ 執行程式」！
+      </div>
+    </section>
+
+    <!-- 中欄：積木工具箱 -->
+    <section class="panel toolbox-panel">
+      <div class="panel-header">
+        <h2>🧰 積木工具箱</h2>
+        <span class="sub-hint">拖曳或點擊加入</span>
+      </div>
+      <div class="toolbox-list" id="toolbox-list">
+        <!-- 由 JS 依關卡解鎖動態生成 -->
+      </div>
+    </section>
+
+    <!-- 右欄：程式組裝工作區 -->
+    <section class="panel workspace-panel">
+      <div class="panel-header">
+        <div class="workspace-title-group">
+          <h2>🧩 程式工作區</h2>
+          <span class="block-counter" id="block-counter">已用積木：0 / 建議 4</span>
+        </div>
+        <div class="workspace-actions">
+          <button class="btn-small" id="btn-clear" title="清空所有積木">🗑️ 清空</button>
+        </div>
+      </div>
+
+      <div class="workspace-scroll" id="workspace-scroll">
+        <!-- 程式起點帽型積木 -->
+        <div class="hat-block">
+          <span>🚩 當按下「執行程式」時</span>
+        </div>
+        <div class="workspace-dropzone" id="workspace-root" data-container="root">
+          <div class="empty-placeholder" id="empty-placeholder">
+            把中間的積木拖到這裡（或直接點擊積木）！
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 遊戲故事開場彈窗 -->
+  <div class="modal-overlay hidden" id="modal-story">
+    <div class="modal-card story-card">
+      <div class="modal-header">
+        <h3>📜 勇者冒險序曲：《達拉崩吧》</h3>
+        <button class="close-modal" id="btn-close-story">✕</button>
+      </div>
+      <div class="modal-body story-body">
+        <div class="story-cast">
+          <span>👑 國王</span>
+          <span>➔</span>
+          <span>🛡️ 達拉崩吧</span>
+          <span>⚔️</span>
+          <span>🐉 昆圖庫塔</span>
+          <span>➔</span>
+          <span>👸 米婭莫拉</span>
+        </div>
+        <p>很久很久以前，有一隻叫做<strong>「昆圖庫塔卡提考特蘇瓦西拉松」</strong>的惡龍，把美麗的公主<strong>「米婭莫拉蘇娜丹妮謝莉紅」</strong>抓走了！</p>
+        <p>著急的國王召喚了勇者<strong>「達拉崩吧斑得貝迪卜多比魯翁」</strong>，託付他踏上拯救公主的冒險旅程。</p>
+        <div class="story-mission-tip">
+          💡 <strong>你的任務：</strong><br />
+          化身為達拉崩吧的「程式軍師」！利用<strong>序列、迴圈、條件判斷、函式</strong>四大程式積木，帶領勇者穿越黑森林、閃過陷阱、打倒惡龍，把公主安全救回來吧！
+        </div>
+      </div>
+      <div class="modal-footer story-footer">
+        <button class="btn btn-run" id="btn-start-adventure">⚔️ 接受國王的委託，開始冒險！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 概念說明彈窗 -->
+  <div class="modal-overlay hidden" id="modal-concept">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="concept-modal-title">📖 本章程式概念</h3>
+        <button class="close-modal" data-close="modal-concept">✕</button>
+      </div>
+      <div class="modal-body" id="concept-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-run" data-close="modal-concept">我知道了，開始冒險！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關彈窗 -->
+  <div class="modal-overlay hidden" id="modal-victory">
+    <div class="modal-card victory-card">
+      <div class="victory-stars" id="victory-stars">⭐⭐⭐</div>
+      <h3 id="victory-title">太棒了！過關成功！</h3>
+      <p id="victory-message"></p>
+      <div class="victory-stats" id="victory-stats"></div>
+      <div class="modal-footer">
+        <button class="btn btn-reset" id="btn-replay-level">再玩一次</button>
+        <button class="btn btn-run" id="btn-next-level">前往下一關 ➔</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 提示彈窗 -->
+  <div class="modal-overlay hidden" id="modal-hint">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💡 冒險小提示</h3>
+        <button class="close-modal" data-close="modal-hint">✕</button>
+      </div>
+      <div class="modal-body" id="hint-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-run" data-close="modal-hint">回去試試看！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 教師指南與課程進度彈窗 -->
+  <div class="modal-overlay hidden" id="modal-teacher">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <h3>👩‍🏫 教師 90 分鐘授課指南 &amp; 示範控制</h3>
+        <button class="close-modal" data-close="modal-teacher">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="teacher-grid">
+          <div>
+            <h4>⏱️ 90 分鐘建議節奏</h4>
+            <ul class="pacing-list">
+              <li><strong>00–15 分｜序章（關卡 1–2）</strong>：播放《達拉崩吧》導入故事，認識「序列」與積木拖拉。</li>
+              <li><strong>15–35 分｜第一章（關卡 3–5）</strong>：黑森林長路，體驗「重複 N 次迴圈」與積木上限挑戰。</li>
+              <li><strong>35–60 分｜第二章（關卡 6–8）</strong>：惡龍城堡，練習「重複直到終點」與「如果…否則…」條件判斷。</li>
+              <li><strong>60–80 分｜第三章（關卡 9–10）</strong>：決戰昆圖庫塔！用「勇者必殺技（函式）」打倒惡龍、救出公主。</li>
+              <li><strong>80–90 分｜終章（關卡 11）</strong>：慶功宴自由編排＋自訂超長名字彩蛋＋領取過關證書。</li>
+            </ul>
+          </div>
+          <div>
+            <h4>🛠️ 教師現場示範工具</h4>
+            <p class="teacher-note">點擊上方關卡圓點即可隨時跳關示範；也可點下方按鈕解鎖全關卡或重設進度：</p>
+            <div class="teacher-actions">
+              <button class="btn btn-step" id="btn-unlock-all">🔓 解鎖全部關卡（示範模式）</button>
+              <button class="btn btn-reset" id="btn-reset-progress">🧹 清除所有過關紀錄</button>
+              <button class="btn btn-run" id="btn-open-cert">🏆 預覽 / 製作過關證書</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 課堂分享 QR Code 彈窗 -->
+  <div class="modal-overlay hidden" id="modal-qr">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <h3>📲 課堂分享 QR Code 與網址設定</h3>
+        <button class="close-modal" data-close="modal-qr">✕</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div class="qr-warning hidden" id="qr-file-warning">
+          ⚠️ <strong>提醒：</strong>目前是本機檔案（<code>file://</code>），學生掃描後無法開啟你電腦裡的檔案。<br />
+          請先用下方任一方式取得 <code>https://</code> 或區網網址，再貼到輸入框產生 QR Code！
+        </div>
+
+        <div class="qr-layout">
+          <div class="qr-preview-box">
+            <div class="qr-frame" id="qr-frame">
+              <img id="qr-img" alt="課程網址 QR Code" width="240" height="240" />
+              <div class="qr-placeholder hidden" id="qr-placeholder">請輸入有效網址以產生 QR Code</div>
+            </div>
+            <p class="qr-url-caption" id="qr-url-caption"></p>
+          </div>
+
+          <div class="qr-controls">
+            <label class="qr-label">貼上要分享給學生的網址：
+              <div class="qr-input-group">
+                <input type="url" id="qr-url-input" placeholder="https://your-site.netlify.app" />
+                <button class="btn btn-run" id="btn-gen-qr">產生 QR Code</button>
+              </div>
+            </label>
+
+            <div class="qr-guide">
+              <h4>🚀 三種免費上架／分享方式（擇一即可）</h4>
+              <ol>
+                <li><strong>Netlify Drop（最快、免寫程式）</strong>：打開 <code>app.netlify.com/drop</code>，直接把整個 <code>2027</code> 資料夾拖進去，10 秒就能拿到 <code>https://</code> 網址！</li>
+                <li><strong>GitHub Pages（永久免費）</strong>：將檔案上傳到 GitHub Repository，開啟 Settings → Pages 即可取得專屬網址。</li>
+                <li><strong>教室同網段區網（免外部網路）</strong>：在資料夾執行 <code>python -m http.server 8080</code>，貼上 <code>http://你的電腦IP:8080</code>。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 過關證書彈窗 -->
+  <div class="modal-overlay hidden" id="modal-certificate">
+    <div class="modal-card wide-card">
+      <div class="modal-header">
+        <h3>🏆 勇者冒險過關證書</h3>
+        <button class="close-modal" data-close="modal-certificate">✕</button>
+      </div>
+      <div class="modal-body cert-body">
+        <div class="cert-input-row">
+          <label>輸入勇者姓名（學生姓名）：
+            <input type="text" id="cert-student-name" placeholder="例如：王小明" maxlength="20" />
+          </label>
+          <button class="btn btn-run" id="btn-download-cert">⬇️ 下載證書圖檔 (PNG)</button>
+        </div>
+        <canvas id="cert-canvas" width="800" height="520"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 依序載入模組（無須 ESM / 伺服器，支援直接雙擊 index.html 開啟） -->
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
